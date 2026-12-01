@@ -1,15 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package minimarket.model;
 
-/**
- *
- * @author ThinkPad T14 G2
- */
-import minimarket.pembayaran.Pembayaran;
 import java.util.ArrayList;
+import minimarket.pembayaran.Pembayaran;
 
 public class Transaksi {
 
@@ -25,12 +18,14 @@ public class Transaksi {
     private double pajak;
     private double total;
 
-    public Transaksi(String id, String tanggal, Kasir kasir, PelangganMember pelanggan) {
+    public Transaksi(String id, String tanggal,
+            Kasir kasir, PelangganMember pelanggan) {
+
         idTransaksi = id;
         this.tanggal = tanggal;
         this.kasir = kasir;
         this.pelanggan = pelanggan;
-        daftarDetail = new ArrayList<DetailTransaksi>();
+        daftarDetail = new ArrayList<>();
         status = StatusTransaksi.GAGAL;
     }
 
@@ -81,36 +76,51 @@ public class Transaksi {
 
     // Menambahkan detail barang ke transaksi
     public void tambahDetail(DetailTransaksi detail) {
-    if (detail == null) {
-        throw new IllegalArgumentException(
-                "Detail transaksi tidak boleh kosong.");
-    }
 
-    for (DetailTransaksi item : daftarDetail) {
-        if (item.getProduk().getKodeProduk()
-                .equalsIgnoreCase(
-                        detail.getProduk().getKodeProduk())) {
-
-            item.tambahJumlah(detail.getJumlah());
-            return;
+        if (detail == null) {
+            throw new IllegalArgumentException(
+                    "Detail transaksi tidak boleh kosong.");
         }
-    }
 
-    daftarDetail.add(detail);
-}
+        for (DetailTransaksi item : daftarDetail) {
+
+            if (item.getProduk().getKodeProduk()
+                    .equalsIgnoreCase(
+                            detail.getProduk().getKodeProduk())) {
+
+                int totalJumlah =
+                        item.getJumlah() + detail.getJumlah();
+
+                if (totalJumlah > item.getProduk().getStok()) {
+                    throw new IllegalArgumentException(
+                            "Stok produk tidak mencukupi.");
+                }
+
+                item.tambahJumlah(detail.getJumlah());
+                return;
+            }
+        }
+
+        if (detail.getJumlah() > detail.getProduk().getStok()) {
+            throw new IllegalArgumentException(
+                    "Stok produk tidak mencukupi.");
+        }
+
+        daftarDetail.add(detail);
+    }
 
     // Menghitung subtotal seluruh barang
     public double hitungSubtotal() {
         subtotal = 0;
 
-        for (int i = 0; i < daftarDetail.size(); i++) {
-            subtotal = subtotal + daftarDetail.get(i).hitungSubtotal();
+        for (DetailTransaksi detail : daftarDetail) {
+            subtotal += detail.hitungSubtotal();
         }
 
         return subtotal;
     }
 
-    // Menghitung diskon melalui class Pelanggan
+    // Menghitung diskon
     public double hitungDiskon() {
         if (pelanggan != null) {
             diskon = pelanggan.hitungDiskon(subtotal);
@@ -135,6 +145,24 @@ public class Transaksi {
 
     // Memproses pembayaran
     public boolean prosesPembayaran(Pembayaran pembayaran) {
+
+        if (status.equals(StatusTransaksi.BERHASIL)) {
+            System.out.println("Transaksi sudah berhasil dibayar.");
+            return false;
+        }
+
+        if (daftarDetail.isEmpty()) {
+            System.out.println("Transaksi belum memiliki barang.");
+            status = StatusTransaksi.GAGAL;
+            return false;
+        }
+
+        if (pembayaran == null) {
+            System.out.println("Metode pembayaran belum dipilih.");
+            status = StatusTransaksi.GAGAL;
+            return false;
+        }
+
         this.pembayaran = pembayaran;
 
         hitungSubtotal();
@@ -142,15 +170,17 @@ public class Transaksi {
         hitungPajak();
         hitungTotal();
 
-        if (daftarDetail.size() == 0) {
-            System.out.println("Transaksi belum memiliki barang.");
-            status = StatusTransaksi.GAGAL;
-            return false;
-        }
+        if (pembayaran.bayar(total)) {
 
-        if (pembayaran != null && pembayaran.bayar(total)) {
+            // Stok dikurangi setelah pembayaran berhasil
+            for (DetailTransaksi detail : daftarDetail) {
+                detail.getProduk().kurangiStok(
+                        detail.getJumlah());
+            }
+
             status = StatusTransaksi.BERHASIL;
             return true;
+
         } else {
             status = StatusTransaksi.GAGAL;
             return false;
@@ -159,6 +189,7 @@ public class Transaksi {
 
     // Menampilkan informasi transaksi
     public void tampilkanTransaksi() {
+
         System.out.println("ID Transaksi: " + idTransaksi);
         System.out.println("Tanggal: " + tanggal);
         System.out.println("Kasir: " + kasir.getNama());
@@ -171,8 +202,8 @@ public class Transaksi {
 
         System.out.println("--------------------------------");
 
-        for (int i = 0; i < daftarDetail.size(); i++) {
-            daftarDetail.get(i).tampilkanDetail();
+        for (DetailTransaksi detail : daftarDetail) {
+            detail.tampilkanDetail();
         }
 
         System.out.println("--------------------------------");
@@ -183,9 +214,8 @@ public class Transaksi {
 
         if (pembayaran != null) {
             System.out.println(
-                "Metode pembayaran: " +
-                pembayaran.getMetodePembayaran()
-            );
+                    "Metode pembayaran: "
+                    + pembayaran.getMetodePembayaran());
         }
 
         System.out.println("Status: " + status);
