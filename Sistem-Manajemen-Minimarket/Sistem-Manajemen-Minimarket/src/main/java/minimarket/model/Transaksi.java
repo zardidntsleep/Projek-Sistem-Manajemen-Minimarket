@@ -145,47 +145,39 @@ public class Transaksi {
 
     // Memproses pembayaran
     public boolean prosesPembayaran(Pembayaran pembayaran) {
+    this.pembayaran = pembayaran;
 
-        if (status.equals(StatusTransaksi.BERHASIL)) {
-            System.out.println("Transaksi sudah berhasil dibayar.");
-            return false;
-        }
+    if (daftarDetail.isEmpty()) {
+        status = StatusTransaksi.GAGAL;
+        System.out.println("Transaksi belum memiliki barang.");
+        return false;
+    }
 
-        if (daftarDetail.isEmpty()) {
-            System.out.println("Transaksi belum memiliki barang.");
-            status = StatusTransaksi.GAGAL;
-            return false;
-        }
+    if (pembayaran == null) {
+        status = StatusTransaksi.GAGAL;
+        System.out.println("Metode pembayaran belum dipilih.");
+        return false;
+    }
 
-        if (pembayaran == null) {
-            System.out.println("Metode pembayaran belum dipilih.");
-            status = StatusTransaksi.GAGAL;
-            return false;
-        }
+    hitungSubtotal();
+    hitungDiskon();
+    hitungPajak();
+    hitungTotal();
 
-        this.pembayaran = pembayaran;
-
-        hitungSubtotal();
-        hitungDiskon();
-        hitungPajak();
-        hitungTotal();
-
+    try {
         if (pembayaran.bayar(total)) {
-
-            // Stok dikurangi setelah pembayaran berhasil
-            for (DetailTransaksi detail : daftarDetail) {
-                detail.getProduk().kurangiStok(
-                        detail.getJumlah());
-            }
-
             status = StatusTransaksi.BERHASIL;
             return true;
-
-        } else {
-            status = StatusTransaksi.GAGAL;
-            return false;
         }
+    } catch (minimarket.exception.PembayaranException e) {
+        status = StatusTransaksi.GAGAL;
+        System.out.println("Pembayaran gagal: " + e.getMessage());
+        return false;
     }
+
+    status = StatusTransaksi.GAGAL;
+    return false;
+}
 
     // Menampilkan informasi transaksi
     public void tampilkanTransaksi() {
