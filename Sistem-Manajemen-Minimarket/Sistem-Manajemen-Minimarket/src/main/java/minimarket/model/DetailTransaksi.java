@@ -8,20 +8,42 @@ package minimarket.model;
  *
  * @author ThinkPad T14 G2
  */
+
 public class DetailTransaksi {
-    private Produk produk;
+
+    private final Produk produk;
     private int jumlah;
 
     public DetailTransaksi(Produk produk, int jumlah) {
+        if (produk == null) {
+            throw new IllegalArgumentException(
+                    "Produk tidak boleh kosong.");
+        }
+
+        if (jumlah <= 0) {
+            throw new IllegalArgumentException(
+                    "Jumlah produk harus lebih dari nol.");
+        }
+
         this.produk = produk;
         this.jumlah = jumlah;
     }
 
-    public Produk getProduk() { 
-        return produk; 
+    public Produk getProduk() {
+        return produk;
     }
-    public int getJumlah() { 
-        return jumlah; 
+
+    public int getJumlah() {
+        return jumlah;
+    }
+
+    public void tambahJumlah(int tambahan) {
+        if (tambahan <= 0) {
+            throw new IllegalArgumentException(
+                    "Jumlah tambahan harus lebih dari nol.");
+        }
+
+        jumlah += tambahan;
     }
 
     public double hitungSubtotal() {
@@ -29,6 +51,10 @@ public class DetailTransaksi {
     }
 
     public void tampilkanDetail() {
-        System.out.println(produk.getNamaProduk() + " | " + jumlah + " x Rp" + produk.getHarga() + " = Rp" + hitungSubtotal());
+        System.out.println(
+                produk.getNamaProduk() + " | " + jumlah
+                + " x Rp" + produk.getHarga()
+                + " = Rp" + hitungSubtotal());
     }
 }
+
