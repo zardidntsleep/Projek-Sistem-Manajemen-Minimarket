@@ -8,24 +8,36 @@ package minimarket.pembayaran;
  *
  * @author ThinkPad T14 G2
  */
+import minimarket.exception.PembayaranException;
+
 public class QRIS implements Pembayaran {
+
     private String nomorReferensi;
 
     public QRIS(String nomorReferensi) {
         this.nomorReferensi = nomorReferensi;
     }
 
-    public boolean bayar(double total) {
-        if (nomorReferensi != null && !nomorReferensi.equals("")) {
-            System.out.println("Pembayaran QRIS berhasil disimulasikan.");
-            System.out.println("Nomor referensi: " + nomorReferensi);
-            return true;
-        } else {
-            System.out.println("Nomor referensi QRIS belum diisi.");
-            return false;
+    @Override
+    public boolean bayar(double total)
+            throws PembayaranException {
+
+        if (nomorReferensi == null
+                || nomorReferensi.isBlank()) {
+
+            throw new PembayaranException(
+                    "Nomor referensi QRIS belum diisi.");
         }
+
+        System.out.println(
+                "Pembayaran QRIS berhasil disimulasikan.");
+        System.out.println(
+                "Nomor referensi: " + nomorReferensi);
+
+        return true;
     }
 
+    @Override
     public String getMetodePembayaran() {
         return "QRIS";
     }

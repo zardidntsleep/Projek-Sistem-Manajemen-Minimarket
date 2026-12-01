@@ -4,38 +4,53 @@
  */
 package minimarket.pembayaran;
 
-import minimarket.pembayaran.Pembayaran;
-
 /**
  *
  * @author ThinkPad T14 G2
  */
+import minimarket.exception.PembayaranException;
+import minimarket.exception.UangTidakCukupException;
+
 public class Tunai implements Pembayaran {
+
     private double uangDibayar;
     private double kembalian;
 
     public Tunai(double uangDibayar) {
-        this.uangDibayar = uangDibayar;
-        kembalian = 0;
-    }
 
-    public boolean bayar(double total) {
-        if (uangDibayar >= total) {
-            kembalian = uangDibayar - total;
-            System.out.println("Pembayaran tunai berhasil.");
-            System.out.println("Kembalian: Rp" + kembalian);
-            return true;
-        } else {
-            System.out.println("Uang pembayaran kurang.");
-            return false;
+        if (!Double.isFinite(uangDibayar)
+                || uangDibayar < 0) {
+            throw new IllegalArgumentException(
+                    "Uang pembayaran tidak valid.");
         }
+
+        this.uangDibayar = uangDibayar;
+        this.kembalian = 0;
     }
 
+    @Override
+    public boolean bayar(double total)
+            throws PembayaranException {
+
+        if (uangDibayar < total) {
+            throw new UangTidakCukupException(
+                    "Uang pembayaran kurang.");
+        }
+
+        kembalian = uangDibayar - total;
+
+        System.out.println("Pembayaran tunai berhasil.");
+        System.out.println("Kembalian: Rp" + kembalian);
+
+        return true;
+    }
+
+    @Override
     public String getMetodePembayaran() {
         return "Tunai";
     }
 
-    public double getKembalian() { 
-        return kembalian; 
+    public double getKembalian() {
+        return kembalian;
     }
 }

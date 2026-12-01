@@ -8,7 +8,11 @@ package minimarket.pembayaran;
  *
  * @author ThinkPad T14 G2
  */
+import minimarket.exception.PembayaranException;
+
 public interface Pembayaran {
-    boolean bayar(double total);
+
+    boolean bayar(double total) throws PembayaranException;
+
     String getMetodePembayaran();
 }
