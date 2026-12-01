@@ -1,41 +1,49 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package minimarket.repository;
 
-/**
- *
- * @author ThinkPad T14 G2
- */
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import minimarket.model.StatusTransaksi;
 import minimarket.model.Transaksi;
 
 public class PenyimpananTransaksi {
 
-    private ArrayList<Transaksi> daftarTransaksi;
+    private final ArrayList<Transaksi> daftarTransaksi;
 
     public PenyimpananTransaksi() {
-        daftarTransaksi = new ArrayList<Transaksi>();
+        daftarTransaksi = new ArrayList<>();
     }
 
-    // Menyimpan transaksi yang berhasil
     public void simpanTransaksi(Transaksi transaksi) {
-        if (transaksi.getStatus().equals(StatusTransaksi.BERHASIL)) {
-            daftarTransaksi.add(transaksi);
-            System.out.println("Transaksi berhasil disimpan.");
-        } else {
-            System.out.println("Transaksi gagal tidak disimpan.");
+        if (transaksi == null) {
+            throw new IllegalArgumentException(
+                    "Transaksi tidak boleh null.");
         }
+
+        if (!StatusTransaksi.BERHASIL.equals(
+                transaksi.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Hanya transaksi berhasil yang dapat disimpan.");
+        }
+
+        for (Transaksi data : daftarTransaksi) {
+            if (data.getIdTransaksi().equals(
+                    transaksi.getIdTransaksi())) {
+                throw new IllegalArgumentException(
+                        "ID transaksi sudah tersimpan.");
+            }
+        }
+
+        daftarTransaksi.add(transaksi);
+        System.out.println("Transaksi berhasil disimpan.");
     }
 
-    // Mengambil seluruh daftar transaksi
-    public ArrayList<Transaksi> getDaftarTransaksi() {
-        return daftarTransaksi;
+    public List<Transaksi> getDaftarTransaksi() {
+        return Collections.unmodifiableList(daftarTransaksi);
     }
 
-    // Menghitung jumlah transaksi yang tersimpan
     public int getJumlahTransaksi() {
         return daftarTransaksi.size();
     }
