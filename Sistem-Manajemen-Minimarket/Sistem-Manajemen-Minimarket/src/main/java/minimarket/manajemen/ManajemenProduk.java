@@ -8,67 +8,89 @@ package minimarket.manajemen;
  *
  * @author ThinkPad T14 G2
  */
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import minimarket.model.Produk;
 
 public class ManajemenProduk {
-    private ArrayList<Produk> daftarProduk;
+
+    private final ArrayList<Produk> daftarProduk;
 
     public ManajemenProduk() {
-        daftarProduk = new ArrayList<Produk>();
+        daftarProduk = new ArrayList<>();
     }
 
     public void tambahProduk(Produk produk) {
-        if (cariProduk(produk.getKodeProduk()) == null) {
-            daftarProduk.add(produk);
-            System.out.println("Produk " + produk.getNamaProduk() + " berhasil ditambahkan.");
-        } else {
-            System.out.println("Produk dengan kode " + produk.getKodeProduk() + " sudah digunakan.");
+        if (produk == null) {
+            throw new IllegalArgumentException(
+                    "Produk tidak boleh null.");
         }
+
+        if (cariProduk(produk.getKodeProduk()) != null) {
+            throw new IllegalArgumentException(
+                    "Kode produk sudah digunakan: "
+                    + produk.getKodeProduk());
+        }
+
+        daftarProduk.add(produk);
+        System.out.println("Produk berhasil ditambahkan.");
     }
 
     public Produk cariProduk(String kode) {
-        for (int i = 0; i < daftarProduk.size(); i++) {
-            if (daftarProduk.get(i).getKodeProduk()
-                    .equalsIgnoreCase(kode)) {
-                return daftarProduk.get(i);
+        if (kode == null || kode.isBlank()) {
+            return null;
+        }
+
+        for (Produk produk : daftarProduk) {
+            if (produk.getKodeProduk()
+                    .equalsIgnoreCase(kode.trim())) {
+                return produk;
             }
         }
+
         return null;
     }
 
     public void ubahHarga(String kode, double hargaBaru) {
         Produk produk = cariProduk(kode);
 
-        if (produk != null) {
-            produk.setHarga(hargaBaru);
-            System.out.println("Harga produk " + produk.getNamaProduk() + " berhasil diperbarui.");
-        } else {
-            System.out.println("Produk dengan kode " + kode + " tidak ditemukan.");
+        if (produk == null) {
+            throw new IllegalArgumentException(
+                    "Produk tidak ditemukan: " + kode);
         }
+
+        produk.setHarga(hargaBaru);
+        System.out.println("Harga produk berhasil diperbarui.");
     }
 
     public void hapusProduk(String kode) {
         Produk produk = cariProduk(kode);
 
-        if (produk != null) {
-            daftarProduk.remove(produk);
-            System.out.println("Produk " + produk.getNamaProduk() + " berhasil dihapus.");
-        } else {
-            System.out.println("Produk dengan kode " + kode + " tidak ditemukan.");
+        if (produk == null) {
+            throw new IllegalArgumentException(
+                    "Produk tidak ditemukan: " + kode);
         }
+
+        daftarProduk.remove(produk);
+        System.out.println("Produk berhasil dihapus.");
     }
 
     public void tampilkanSemuaProduk() {
-        System.out.println("DAFTAR PRODUK");
+        System.out.println("\nDAFTAR PRODUK");
 
-        for (int i = 0; i < daftarProduk.size(); i++) {
-            daftarProduk.get(i).tampilkanInfo();
+        if (daftarProduk.isEmpty()) {
+            System.out.println("Belum ada produk.");
+            return;
+        }
+
+        for (Produk produk : daftarProduk) {
+            produk.tampilkanInfo();
         }
     }
 
-    public ArrayList<Produk> getDaftarProduk() {
-        return daftarProduk;
+    public List<Produk> getDaftarProduk() {
+        return Collections.unmodifiableList(daftarProduk);
     }
 }
-
