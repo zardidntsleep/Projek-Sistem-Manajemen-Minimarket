@@ -81,16 +81,23 @@ public class Transaksi {
 
     // Menambahkan detail barang ke transaksi
     public void tambahDetail(DetailTransaksi detail) {
-        if (detail != null &&
-            detail.getProduk() != null &&
-            detail.getJumlah() > 0) {
+    if (detail == null) {
+        throw new IllegalArgumentException(
+                "Detail transaksi tidak boleh kosong.");
+    }
 
-            daftarDetail.add(detail);
+    for (DetailTransaksi item : daftarDetail) {
+        if (item.getProduk().getKodeProduk()
+                .equalsIgnoreCase(
+                        detail.getProduk().getKodeProduk())) {
 
-        } else {
-            System.out.println("Detail transaksi tidak valid.");
+            item.tambahJumlah(detail.getJumlah());
+            return;
         }
     }
+
+    daftarDetail.add(detail);
+}
 
     // Menghitung subtotal seluruh barang
     public double hitungSubtotal() {
