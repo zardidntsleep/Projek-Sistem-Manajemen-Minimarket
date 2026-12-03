@@ -12,6 +12,7 @@ import minimarket.model.Transaksi;
 import minimarket.model.StatusTransaksi;
 import minimarket.repository.PenyimpananTransaksi;
 import java.util.ArrayList;
+import java.util.List;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -23,7 +24,6 @@ public class LaporanPenjualan {
         this.penyimpanan = penyimpanan;
     }
 
-    // Mengubah angka bulan menjadi nama bulan
     public String getNamaBulan(int bulan) {
         switch (bulan) {
             case 1: return "JANUARI";
@@ -42,10 +42,10 @@ public class LaporanPenjualan {
         }
     }
 
-    // Mengubah angka menjadi format Rupiah
     public String formatRupiah(double angka) {
         NumberFormat format =
-                NumberFormat.getNumberInstance(new Locale("id", "ID"));
+                NumberFormat.getNumberInstance(
+                        new Locale("id", "ID"));
 
         format.setMaximumFractionDigits(0);
         format.setMinimumFractionDigits(0);
@@ -53,7 +53,6 @@ public class LaporanPenjualan {
         return "Rp" + format.format(angka);
     }
 
-    // Menampilkan laporan berdasarkan bulan dan tahun
     public void tampilkanLaporan(int bulan, int tahun) {
 
         if (bulan < 1 || bulan > 12) {
@@ -61,11 +60,11 @@ public class LaporanPenjualan {
             return;
         }
 
-        ArrayList<Transaksi> data =
+        List<Transaksi> data =
                 penyimpanan.getDaftarTransaksi();
 
         ArrayList<Transaksi> transaksiTerpilih =
-                new ArrayList<Transaksi>();
+                new ArrayList<>();
 
         double totalPendapatan = 0;
         double totalTunai = 0;
@@ -77,36 +76,35 @@ public class LaporanPenjualan {
         String periode = tahun + "-";
 
         if (bulan < 10) {
-            periode = periode + "0" + bulan;
+            periode += "0" + bulan;
         } else {
-            periode = periode + bulan;
+            periode += bulan;
         }
 
-        // Memilih transaksi berhasil sesuai bulan dan tahun
-        for (int i = 0; i < data.size(); i++) {
-
-            Transaksi transaksi = data.get(i);
+        for (Transaksi transaksi : data) {
 
             String tanggal = transaksi.getTanggal();
 
-            if (tanggal.startsWith(periode)
-                    && transaksi.getStatus().equals(
-                            StatusTransaksi.BERHASIL)) {
+            if (tanggal != null
+                    && tanggal.startsWith(periode)
+                    && StatusTransaksi.BERHASIL.equals(
+                            transaksi.getStatus())) {
 
                 transaksiTerpilih.add(transaksi);
 
                 totalPendapatan += transaksi.getTotal();
                 totalPajak += transaksi.getPajak();
-
                 jumlahTransaksi++;
 
-                String metode = transaksi.getPembayaran()
-                        .getMetodePembayaran();
+                if (transaksi.getPembayaran() != null) {
+                    String metode = transaksi.getPembayaran()
+                            .getMetodePembayaran();
 
-                if (metode.equalsIgnoreCase("Tunai")) {
-                    totalTunai += transaksi.getTotal();
-                } else if (metode.equalsIgnoreCase("QRIS")) {
-                    totalQRIS += transaksi.getTotal();
+                    if (metode.equalsIgnoreCase("Tunai")) {
+                        totalTunai += transaksi.getTotal();
+                    } else if (metode.equalsIgnoreCase("QRIS")) {
+                        totalQRIS += transaksi.getTotal();
+                    }
                 }
             }
         }
@@ -117,7 +115,6 @@ public class LaporanPenjualan {
             rataRata = totalPendapatan / jumlahTransaksi;
         }
 
-        // Menampilkan laporan
         System.out.println("\n========== LAPORAN PENJUALAN ==========");
         System.out.println("             MINIMARKET ABC");
         System.out.println("=======================================");
@@ -127,8 +124,10 @@ public class LaporanPenjualan {
         System.out.println("\nA. RINGKASAN PENJUALAN");
         System.out.println("---------------------------------------");
         System.out.println("Total Transaksi    : " + jumlahTransaksi);
-        System.out.println("Total Pendapatan   : " + formatRupiah(totalPendapatan));
-        System.out.println("Total Pajak        : " + formatRupiah(totalPajak));
+        System.out.println("Total Pendapatan   : "
+                + formatRupiah(totalPendapatan));
+        System.out.println("Total Pajak        : "
+                + formatRupiah(totalPajak));
 
         System.out.println("\nB. RINCIAN TRANSAKSI");
         System.out.println("---------------------------------------");
@@ -140,7 +139,7 @@ public class LaporanPenjualan {
             Transaksi transaksi = transaksiTerpilih.get(i);
 
             System.out.printf("%-5d %-15s %15s%n",
-                    (i + 1),
+                    i + 1,
                     transaksi.getIdTransaksi(),
                     formatRupiah(transaksi.getTotal()));
         }
