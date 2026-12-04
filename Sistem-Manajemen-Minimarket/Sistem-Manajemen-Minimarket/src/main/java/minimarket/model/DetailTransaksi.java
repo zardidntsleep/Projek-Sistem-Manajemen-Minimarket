@@ -1,27 +1,63 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package minimarket;
 
-/**
- *
- * @author ThinkPad T14 G2
- */
+package minimarket.model;
+
+import minimarket.exception.StokTidakCukupException;
+
 public class DetailTransaksi {
-    private Produk produk;
+
+    private final Produk produk;
     private int jumlah;
 
-    public DetailTransaksi(Produk produk, int jumlah) {
+    public DetailTransaksi(Produk produk, int jumlah)
+            throws StokTidakCukupException {
+
+        if (produk == null) {
+            throw new IllegalArgumentException(
+                    "Produk tidak boleh kosong.");
+        }
+
+        if (jumlah <= 0) {
+            throw new IllegalArgumentException(
+                    "Jumlah produk harus lebih dari nol.");
+        }
+
+        if (jumlah > produk.getStok()) {
+            throw new StokTidakCukupException(
+                    produk.getKodeProduk(),
+                    jumlah,
+                    produk.getStok());
+        }
+
         this.produk = produk;
         this.jumlah = jumlah;
     }
 
-    public Produk getProduk() { 
-        return produk; 
+    public Produk getProduk() {
+        return produk;
     }
-    public int getJumlah() { 
-        return jumlah; 
+
+    public int getJumlah() {
+        return jumlah;
+    }
+
+    public void tambahJumlah(int tambahan)
+            throws StokTidakCukupException {
+
+        if (tambahan <= 0) {
+            throw new IllegalArgumentException(
+                    "Jumlah tambahan harus lebih dari nol.");
+        }
+
+        int jumlahBaru = jumlah + tambahan;
+
+        if (jumlahBaru > produk.getStok()) {
+            throw new StokTidakCukupException(
+                    produk.getKodeProduk(),
+                    jumlahBaru,
+                    produk.getStok());
+        }
+
+        jumlah = jumlahBaru;
     }
 
     public double hitungSubtotal() {
@@ -29,6 +65,9 @@ public class DetailTransaksi {
     }
 
     public void tampilkanDetail() {
-        System.out.println(produk.getNamaProduk() + " | " + jumlah + " x Rp" + produk.getHarga() + " = Rp" + hitungSubtotal());
+        System.out.println(
+                produk.getNamaProduk() + " | " + jumlah
+                + " x Rp" + produk.getHarga()
+                + " = Rp" + hitungSubtotal());
     }
 }
