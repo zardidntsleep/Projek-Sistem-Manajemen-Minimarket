@@ -9,7 +9,6 @@ package minimarket.pembayaran;
  * @author ThinkPad T14 G2
  */
 import minimarket.exception.PembayaranException;
-import minimarket.exception.UangTidakCukupException;
 
 public class Tunai implements Pembayaran {
 
@@ -32,9 +31,16 @@ public class Tunai implements Pembayaran {
     public boolean bayar(double total)
             throws PembayaranException {
 
+        if (!Double.isFinite(total) || total <= 0) {
+            throw new PembayaranException(
+                    "Total pembayaran tidak valid.");
+        }
+
         if (uangDibayar < total) {
-            throw new UangTidakCukupException(
-                    "Uang pembayaran kurang.");
+            throw new PembayaranException(
+                    "Uang pembayaran kurang. "
+                    + "Total: Rp" + total
+                    + ", dibayar: Rp" + uangDibayar);
         }
 
         kembalian = uangDibayar - total;

@@ -24,9 +24,13 @@ public class QRIS implements Pembayaran {
 
         if (nomorReferensi == null
                 || nomorReferensi.isBlank()) {
-
             throw new PembayaranException(
                     "Nomor referensi QRIS belum diisi.");
+        }
+
+        if (!Double.isFinite(total) || total <= 0) {
+            throw new PembayaranException(
+                    "Total pembayaran tidak valid.");
         }
 
         System.out.println(
