@@ -1,20 +1,16 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package minimarket.model;
 
-/**
- *
- * @author ThinkPad T14 G2
- */
+import minimarket.exception.StokTidakCukupException;
 
 public class DetailTransaksi {
 
     private final Produk produk;
     private int jumlah;
 
-    public DetailTransaksi(Produk produk, int jumlah) {
+    public DetailTransaksi(Produk produk, int jumlah)
+            throws StokTidakCukupException {
+
         if (produk == null) {
             throw new IllegalArgumentException(
                     "Produk tidak boleh kosong.");
@@ -23,6 +19,13 @@ public class DetailTransaksi {
         if (jumlah <= 0) {
             throw new IllegalArgumentException(
                     "Jumlah produk harus lebih dari nol.");
+        }
+
+        if (jumlah > produk.getStok()) {
+            throw new StokTidakCukupException(
+                    produk.getKodeProduk(),
+                    jumlah,
+                    produk.getStok());
         }
 
         this.produk = produk;
@@ -37,13 +40,24 @@ public class DetailTransaksi {
         return jumlah;
     }
 
-    public void tambahJumlah(int tambahan) {
+    public void tambahJumlah(int tambahan)
+            throws StokTidakCukupException {
+
         if (tambahan <= 0) {
             throw new IllegalArgumentException(
                     "Jumlah tambahan harus lebih dari nol.");
         }
 
-        jumlah += tambahan;
+        int jumlahBaru = jumlah + tambahan;
+
+        if (jumlahBaru > produk.getStok()) {
+            throw new StokTidakCukupException(
+                    produk.getKodeProduk(),
+                    jumlahBaru,
+                    produk.getStok());
+        }
+
+        jumlah = jumlahBaru;
     }
 
     public double hitungSubtotal() {
@@ -57,4 +71,3 @@ public class DetailTransaksi {
                 + " = Rp" + hitungSubtotal());
     }
 }
-
