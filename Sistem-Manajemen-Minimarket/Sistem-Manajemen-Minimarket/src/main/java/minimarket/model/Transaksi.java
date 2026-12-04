@@ -1,7 +1,15 @@
 
 package minimarket.model;
 
+
+package minimarket.model;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import minimarket.exception.PembayaranException;
+import minimarket.exception.StokTidakCukupException;
 import minimarket.pembayaran.Pembayaran;
 
 public class Transaksi {
@@ -21,15 +29,19 @@ public class Transaksi {
     public Transaksi(String id, String tanggal,
             Kasir kasir, PelangganMember pelanggan) {
 
-        idTransaksi = id;
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException(
+                    "ID transaksi tidak boleh kosong.");
+        }
+
+        this.idTransaksi = id;
         this.tanggal = tanggal;
         this.kasir = kasir;
         this.pelanggan = pelanggan;
-        daftarDetail = new ArrayList<>();
-        status = StatusTransaksi.GAGAL;
+        this.daftarDetail = new ArrayList<>();
+        this.status = StatusTransaksi.GAGAL;
     }
 
-    // Getter
     public String getIdTransaksi() {
         return idTransaksi;
     }
@@ -66,16 +78,16 @@ public class Transaksi {
         return total;
     }
 
-    public ArrayList<DetailTransaksi> getDaftarDetail() {
-        return daftarDetail;
+    public List<DetailTransaksi> getDaftarDetail() {
+        return Collections.unmodifiableList(daftarDetail);
     }
 
     public Pembayaran getPembayaran() {
         return pembayaran;
     }
 
-    // Menambahkan detail barang ke transaksi
-    public void tambahDetail(DetailTransaksi detail) {
+    public void tambahDetail(DetailTransaksi detail)
+            throws StokTidakCukupException {
 
         if (detail == null) {
             throw new IllegalArgumentException(
@@ -88,29 +100,16 @@ public class Transaksi {
                     .equalsIgnoreCase(
                             detail.getProduk().getKodeProduk())) {
 
-                int totalJumlah =
-                        item.getJumlah() + detail.getJumlah();
-
-                if (totalJumlah > item.getProduk().getStok()) {
-                    throw new IllegalArgumentException(
-                            "Stok produk tidak mencukupi.");
-                }
-
                 item.tambahJumlah(detail.getJumlah());
                 return;
             }
         }
 
-        if (detail.getJumlah() > detail.getProduk().getStok()) {
-            throw new IllegalArgumentException(
-                    "Stok produk tidak mencukupi.");
-        }
-
         daftarDetail.add(detail);
     }
 
-    // Menghitung subtotal seluruh barang
     public double hitungSubtotal() {
+
         subtotal = 0;
 
         for (DetailTransaksi detail : daftarDetail) {
@@ -120,8 +119,8 @@ public class Transaksi {
         return subtotal;
     }
 
-    // Menghitung diskon
     public double hitungDiskon() {
+
         if (pelanggan != null) {
             diskon = pelanggan.hitungDiskon(subtotal);
         } else {
@@ -131,55 +130,85 @@ public class Transaksi {
         return diskon;
     }
 
-    // Menghitung pajak 10%
     public double hitungPajak() {
         pajak = (subtotal - diskon) * 0.10;
         return pajak;
     }
 
-    // Menghitung total pembayaran
     public double hitungTotal() {
+
+        hitungSubtotal();
+        hitungDiskon();
+        hitungPajak();
+
         total = subtotal - diskon + pajak;
         return total;
     }
 
-    // Memproses pembayaran
     public boolean prosesPembayaran(Pembayaran pembayaran) {
-    this.pembayaran = pembayaran;
 
-    if (daftarDetail.isEmpty()) {
-        status = StatusTransaksi.GAGAL;
-        System.out.println("Transaksi belum memiliki barang.");
-        return false;
-    }
-
-    if (pembayaran == null) {
-        status = StatusTransaksi.GAGAL;
-        System.out.println("Metode pembayaran belum dipilih.");
-        return false;
-    }
-
-    hitungSubtotal();
-    hitungDiskon();
-    hitungPajak();
-    hitungTotal();
-
-    try {
-        if (pembayaran.bayar(total)) {
-            status = StatusTransaksi.BERHASIL;
-            return true;
+        if (StatusTransaksi.BERHASIL.equals(status)) {
+            System.out.println(
+                    "Transaksi sudah berhasil dibayar.");
+            return false;
         }
-    } catch (minimarket.exception.PembayaranException e) {
-        status = StatusTransaksi.GAGAL;
-        System.out.println("Pembayaran gagal: " + e.getMessage());
-        return false;
+
+        if (daftarDetail.isEmpty()) {
+            System.out.println(
+                    "Transaksi belum memiliki barang.");
+            return false;
+        }
+
+        if (pembayaran == null) {
+            System.out.println(
+                    "Metode pembayaran belum dipilih.");
+            return false;
+        }
+
+        // Periksa kembali stok sebelum pembayaran.
+        try {
+            for (DetailTransaksi detail : daftarDetail) {
+
+                if (detail.getJumlah()
+                        > detail.getProduk().getStok()) {
+
+                    throw new StokTidakCukupException(
+                            detail.getProduk().getKodeProduk(),
+                            detail.getJumlah(),
+                            detail.getProduk().getStok());
+                }
+            }
+
+            hitungTotal();
+
+            if (!pembayaran.bayar(total)) {
+                status = StatusTransaksi.GAGAL;
+                return false;
+            }
+
+            // Stok dikurangi setelah pembayaran berhasil.
+            for (DetailTransaksi detail : daftarDetail) {
+                detail.getProduk().kurangiStok(
+                        detail.getJumlah());
+            }
+
+            this.pembayaran = pembayaran;
+            status = StatusTransaksi.BERHASIL;
+
+            return true;
+
+        } catch (PembayaranException
+                | StokTidakCukupException e) {
+
+            status = StatusTransaksi.GAGAL;
+
+            System.out.println(
+                    "Transaksi gagal: " + e.getMessage());
+
+            return false;
+        }
     }
 
-    status = StatusTransaksi.GAGAL;
-    return false;
-}
-
-    // Menampilkan informasi transaksi
     public void tampilkanTransaksi() {
 
         System.out.println("ID Transaksi: " + idTransaksi);
@@ -187,7 +216,8 @@ public class Transaksi {
         System.out.println("Kasir: " + kasir.getNama());
 
         if (pelanggan != null) {
-            System.out.println("Pelanggan: " + pelanggan.getNama());
+            System.out.println(
+                    "Pelanggan: " + pelanggan.getNama());
         } else {
             System.out.println("Pelanggan: Umum");
         }
@@ -213,3 +243,4 @@ public class Transaksi {
         System.out.println("Status: " + status);
     }
 }
+
