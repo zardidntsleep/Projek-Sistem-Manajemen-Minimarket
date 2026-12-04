@@ -11,24 +11,24 @@ import minimarket.manajemen.*;
 import minimarket.model.*;
 import minimarket.pembayaran.*;
 import minimarket.repository.PenyimpananTransaksi;
+import minimarket.exception.StokTidakCukupException;
 
 /**
  *
  * @author ThinkPad T14 G2
  */
-
 public class Main {
 
     private static final Scanner input = new Scanner(System.in);
 
-    private static final ManajemenProduk manajemenProduk =
-            new ManajemenProduk();
+    private static final ManajemenProduk manajemenProduk
+            = new ManajemenProduk();
 
-    private static final PenyimpananTransaksi penyimpanan =
-            new PenyimpananTransaksi();
+    private static final PenyimpananTransaksi penyimpanan
+            = new PenyimpananTransaksi();
 
-    private static final ArrayList<PelangganMember> daftarPelanggan =
-            new ArrayList<>();
+    private static final ArrayList<PelangganMember> daftarPelanggan
+            = new ArrayList<>();
 
     private static Transaksi transaksiTerakhir;
 
@@ -59,7 +59,7 @@ public class Main {
 
             switch (pilihan) {
 
-                case 1:
+                case 1 -> {
                     if (login(admin)) {
                         System.out.println(
                                 "\nSelamat datang, " + admin.getNama()
@@ -70,9 +70,9 @@ public class Main {
                                 "Username atau password Admin salah."
                         );
                     }
-                    break;
+                }
 
-                case 2:
+                case 2 -> {
                     if (login(kasir)) {
                         System.out.println(
                                 "\nSelamat datang, " + kasir.getNama()
@@ -83,14 +83,11 @@ public class Main {
                                 "Username atau password Kasir salah."
                         );
                     }
-                    break;
+                }
 
-                case 0:
-                    berjalan = false;
-                    break;
+                case 0 -> berjalan = false;
 
-                default:
-                    System.out.println("Pilihan tidak tersedia.");
+                default -> System.out.println("Pilihan tidak tersedia.");
             }
         }
 
@@ -136,6 +133,7 @@ public class Main {
     }
 
     // MENU ADMIN
+    // MENU ADMIN
     private static void menuAdmin(Admin admin) {
 
         boolean aktif = true;
@@ -153,27 +151,23 @@ public class Main {
 
                 switch (pilihan) {
 
-                    case 1:
-                        menuKelolaProduk();
-                        break;
+                    case 1 -> menuKelolaProduk();
 
-                    case 2:
-                        tampilkanLaporan();
-                        break;
+                    case 2 -> tampilkanLaporan();
 
-                    case 0:
+                    case 0 -> {
                         admin.logout();
                         aktif = false;
-                        break;
+                        System.out.println("Berhasil logout.");
+                    }
 
-                    default:
-                        System.out.println(
-                                "Pilihan tidak tersedia."
-                        );
+                    default -> System.out.println("Pilihan tidak tersedia.");
                 }
 
             } catch (IllegalArgumentException e) {
+
                 System.out.println("Gagal: " + e.getMessage());
+
             }
         }
     }
@@ -198,29 +192,20 @@ public class Main {
 
                 switch (pilihan) {
 
-                    case 1:
-                        manajemenProduk.tampilkanSemuaProduk();
-                        break;
+                    case 1 -> manajemenProduk.tampilkanSemuaProduk();
 
-                    case 2:
-                        menuPelanggan();
-                        break;
+                    case 2 -> menuPelanggan();
 
-                    case 3:
-                        lakukanTransaksi(kasir);
-                        break;
+                    case 3 -> lakukanTransaksi(kasir);
 
-                    case 4:
-                        cetakNota();
-                        break;
+                    case 4 -> cetakNota();
 
-                    case 0:
+                    case 0 -> {
                         kasir.logout();
                         aktif = false;
-                        break;
+                    }
 
-                    default:
-                        System.out.println(
+                    default -> System.out.println(
                                 "Pilihan tidak tersedia."
                         );
                 }
@@ -252,32 +237,19 @@ public class Main {
 
                 switch (pilihan) {
 
-                    case 1:
-                        manajemenProduk.tampilkanSemuaProduk();
-                        break;
+                    case 1 -> manajemenProduk.tampilkanSemuaProduk();
 
-                    case 2:
-                        tambahProduk();
-                        break;
+                    case 2 -> tambahProduk();
 
-                    case 3:
-                        ubahHargaProduk();
-                        break;
+                    case 3 -> ubahHargaProduk();
 
-                    case 4:
-                        tambahStokProduk();
-                        break;
+                    case 4 -> tambahStokProduk();
 
-                    case 5:
-                        hapusProduk();
-                        break;
+                    case 5 -> hapusProduk();
 
-                    case 0:
-                        aktif = false;
-                        break;
+                    case 0 -> aktif = false;
 
-                    default:
-                        System.out.println(
+                    default -> System.out.println(
                                 "Pilihan tidak tersedia."
                         );
                 }
@@ -366,8 +338,8 @@ public class Main {
         int bulan = bacaInt("Masukkan bulan (1-12): ");
         int tahun = bacaInt("Masukkan tahun: ");
 
-        LaporanPenjualan laporan =
-                new LaporanPenjualan(penyimpanan);
+        LaporanPenjualan laporan
+                = new LaporanPenjualan(penyimpanan);
 
         laporan.tampilkanLaporan(bulan, tahun);
     }
@@ -388,20 +360,13 @@ public class Main {
 
             switch (pilihan) {
 
-                case 1:
-                    tampilkanPelanggan();
-                    break;
+                case 1 -> tampilkanPelanggan();
 
-                case 2:
-                    tambahPelanggan();
-                    break;
+                case 2 -> tambahPelanggan();
 
-                case 0:
-                    aktif = false;
-                    break;
+                case 0 -> aktif = false;
 
-                default:
-                    System.out.println(
+                default -> System.out.println(
                             "Pilihan tidak tersedia."
                     );
             }
@@ -451,8 +416,8 @@ public class Main {
 
         System.out.print("Apakah pelanggan member? (y/n): ");
 
-        boolean member =
-                input.nextLine().equalsIgnoreCase("y");
+        boolean member
+                = input.nextLine().equalsIgnoreCase("y");
 
         daftarPelanggan.add(
                 new PelangganMember(id, nama, telepon, member)
@@ -468,10 +433,9 @@ public class Main {
 
         tampilkanPelanggan();
 
-        System.out.print(
-                "\nMasukkan nomor telepon pelanggan "
-                + "(kosong jika pelanggan umum): "
-        );
+        System.out.print("""
+                         
+                         Masukkan nomor telepon pelanggan (kosong jika pelanggan umum): """);
 
         String nomor = input.nextLine();
 
@@ -511,6 +475,7 @@ public class Main {
 
         boolean tambahLagi = true;
 
+        // PROSES MENAMBAHKAN PRODUK
         while (tambahLagi) {
 
             System.out.print("\nMasukkan kode produk: ");
@@ -519,43 +484,54 @@ public class Main {
             Produk produk = manajemenProduk.cariProduk(kode);
 
             if (produk == null) {
+
                 System.out.println("Produk tidak ditemukan.");
+
             } else {
 
                 int jumlah = bacaInt("Jumlah pembelian: ");
 
                 try {
-                    transaksi.tambahDetail(
-                            new DetailTransaksi(produk, jumlah)
-                    );
+
+                    DetailTransaksi detail
+                            = new DetailTransaksi(produk, jumlah);
+
+                    transaksi.tambahDetail(detail);
 
                     System.out.println(
                             "Produk berhasil dimasukkan ke transaksi."
                     );
 
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Gagal: " + e.getMessage());
+                } catch (StokTidakCukupException | IllegalArgumentException e) {
+
+                    System.out.println(
+                            "Gagal menambahkan produk: " + e.getMessage()
+                    );
                 }
             }
 
-            System.out.print("Tambah produk lain? (y/n): ");
+            System.out.print("\nTambah produk lain? (y/n): ");
 
-            tambahLagi =
-                    input.nextLine().equalsIgnoreCase("y");
+            tambahLagi = input.nextLine().equalsIgnoreCase("y");
         }
 
+        // VALIDASI TRANSAKSI
         if (transaksi.getDaftarDetail().isEmpty()) {
+
             System.out.println(
                     "Transaksi dibatalkan karena belum ada barang."
             );
+
             return;
         }
 
+        // RINGKASAN TRANSAKSI
         System.out.println("\n========== RINGKASAN TRANSAKSI ==========");
 
         transaksi.hitungTotal();
         transaksi.tampilkanTransaksi();
 
+        // PEMILIHAN PEMBAYARAN
         System.out.println("\nPILIH METODE PEMBAYARAN");
         System.out.println("1. Tunai");
         System.out.println("2. QRIS");
@@ -564,30 +540,30 @@ public class Main {
 
         boolean berhasil = false;
 
-        if (metode == 1) {
-
-            double uang = bacaDouble("Masukkan uang pembayaran: ");
-
-            berhasil = transaksi.prosesPembayaran(
-                    new Tunai(uang)
-            );
-
-        } else if (metode == 2) {
-
-            System.out.print("Nomor referensi QRIS: ");
-            String referensi = input.nextLine();
-
-            berhasil = transaksi.prosesPembayaran(
-                    new QRIS(referensi)
-            );
-
-        } else {
-            System.out.println(
-                    "Metode pembayaran tidak tersedia."
-            );
-            return;
+        switch (metode) {
+            case 1 -> {
+                double uang = bacaDouble("Masukkan uang pembayaran: ");
+                berhasil = transaksi.prosesPembayaran(
+                        new Tunai(uang)
+                );
+            }
+            case 2 -> {
+                System.out.print("Nomor referensi QRIS: ");
+                String referensi = input.nextLine();
+                berhasil = transaksi.prosesPembayaran(
+                        new QRIS(referensi)
+                );
+            }
+            default -> {
+                System.out.println(
+                        "Metode pembayaran tidak tersedia."
+                );
+                
+                return;
+            }
         }
 
+        // HASIL TRANSAKSI
         if (berhasil) {
 
             penyimpanan.simpanTransaksi(transaksi);
@@ -608,7 +584,8 @@ public class Main {
                     "\nTransaksi gagal. Stok tidak dikurangi."
             );
         }
-    }
+
+    } // PENUTUP METHOD lakukanTransaksi
 
     // CETAK NOTA
     private static void cetakNota() {
